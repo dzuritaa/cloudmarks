@@ -192,6 +192,13 @@ Stop the upload service only after uploads have finished.
 
 ### Slow browsing in Files
 
+If Files stopped responding while OneDrive was unreachable or throttling, update
+the mount units as described in
+[Operations](operations.md#update-the-mount-units). Older units let Files wait
+on OneDrive for free-space information whenever it showed the disk folder that
+contains the Upload and Offline folders; the preferences below do not prevent
+that.
+
 GNOME can classify the rclone folders as local filesystems. In that case,
 Files' **local-only** thumbnail and folder item-count settings still apply to
 OneDrive. Counting items can trigger cloud listings; thumbnails can read file

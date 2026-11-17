@@ -391,6 +391,29 @@ class UnitTests(unittest.TestCase):
         self.assertIn("--rc-addr=unix:///run/user/1000/cloudmarks-upload/rc.sock", units[UPLOAD_UNIT])
         self.assertIn('"/home/u/CloudMarks/My Upload"', units[UPLOAD_UNIT])
 
+    def test_upload_mount_answers_files_within_one_attempt_and_starts_offline(self):
+        units = render_units(self.paths("/home/u"), python="/usr/bin/python3", rclone="/usr/bin/rclone")
+        start = next(line for line in units[UPLOAD_UNIT].splitlines() if line.startswith("ExecStart="))
+        # Files waits for every FUSE answer; rclone's default is ten attempts,
+        # each waiting out OneDrive's Retry-After.
+        self.assertIn(" --low-level-retries=1 ", start)
+        self.assertIn(" --disable=About,ChangeNotify ", start)
+        self.assertIn(" --devname=cloudmarks-upload ", start)
+
+    def test_mount_services_back_off_between_failed_starts(self):
+        units = render_units(self.paths("/home/u"), python="/usr/bin/python3", rclone="/usr/bin/rclone")
+        for name in (UPLOAD_UNIT, VIEW_UNIT):
+            with self.subTest(unit=name):
+                lines = units[name].splitlines()
+                for line in (
+                    "Restart=on-failure",
+                    "RestartSec=10",
+                    "RestartSteps=4",
+                    "RestartMaxDelaySec=120",
+                ):
+                    self.assertIn(line, lines)
+        self.assertNotIn("RestartSteps", units[STATUS_UNIT])
+
     def test_upload_rclone_starts_through_the_environment_launcher(self):
         units = render_units(self.paths("/home/u"), python="/usr/bin/python3", rclone="/usr/bin/rclone")
         start = next(line for line in units[UPLOAD_UNIT].splitlines() if line.startswith("ExecStart="))

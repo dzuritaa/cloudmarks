@@ -2,6 +2,22 @@
 
 ## 0.1.0a3.dev0 — unreleased
 
+- Files no longer freezes ("Files is not responding") when OneDrive throttles
+  or is unreachable. Files 50 asks every mount root for free space (`statfs`)
+  from its main thread while it shows the parent folder, and rclone answered
+  with a OneDrive quota request, retried up to ten times, each after OneDrive's
+  `Retry-After`. Both mounts now answer `statfs` locally
+  (`--disable=About,ChangeNotify`), so Files shows their free space as an
+  unknown placeholder. The Upload mount also tries each request once
+  (`--low-level-retries=1`, as the view already did) and no longer fetches a
+  change token before it is ready. Both mount services back off between
+  failed starts, from 10 seconds up to two minutes.
+- A mount left behind by a crashed or killed rclone ("Transport endpoint is
+  not connected") no longer blocks its service forever: the mount guard
+  detaches it before restarting. Only a disconnected mount with the service's
+  own device name is detached; a mount that still answers is never touched.
+  **Existing installs** keep their old units until they are regenerated; see
+  [Operations](docs/operations.md#update-the-mount-units).
 - The Upload service starts rclone through `cloudmarks rclone-exec`, which
   removes inherited `RCLONE_*` variables first: rclone honours them even with
   `--config`, so an unrelated variable could change the mounted remote.

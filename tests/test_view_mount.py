@@ -102,7 +102,7 @@ class ViewTests(unittest.TestCase):
         self.process.poll.return_value = None
         mounted = [True]
         stub("mounted_view", side_effect=mount or (lambda *args: self.current if mounted[0] else None))
-        stack.enter_context(patch.object(view.subprocess, "Popen", return_value=self.process))
+        self.popen = stack.enter_context(patch.object(view.subprocess, "Popen", return_value=self.process))
 
         def unmount(*args, **kwargs):
             if not unmount_code:
@@ -140,6 +140,16 @@ class ViewTests(unittest.TestCase):
         self.transport.return_value.authenticate.assert_called_once()
         self.tracker.return_value.check_online.assert_called_once()
         self.assertFalse(json.loads((self.base / "view.json").read_text())["offline"])
+
+    def test_view_answers_statfs_locally_and_tries_the_cloud_once(self):
+        # Files sends statfs to every mount root from its main thread; a quota
+        # request there froze Files while OneDrive was throttling.
+        for offline in (False, True):
+            with self.subTest(offline=offline):
+                self.fake_mount(offline=offline)()
+                argv = self.popen.call_args.args[0]
+                self.assertIn("--disable=About,ChangeNotify", argv)
+                self.assertIn("--low-level-retries=1", argv)
 
     def test_nonempty_or_shared_mountpoint_refuses_without_starting_process(self):
         path = Path(self.settings["visible_root"])

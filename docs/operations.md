@@ -265,6 +265,25 @@ never change the schema number manually.
 
 The version 4 desktop profile adds opt-in [file/folder menu controls](folder-controls.md).
 
+### Update the mount units
+
+Setup writes the systemd units once and never overwrites them, so an upgrade
+does not change their mount options. To pick up options from a newer release,
+back up `~/.config/systemd/user/cloudmarks-{upload,view}.service`, then edit
+them:
+
+- Upload `ExecStart=`: after `--poll-interval=0` add
+  `--disable=About,ChangeNotify`, and after `--timeout=15s` add
+  `--low-level-retries=1`. (The view's options live in the package and change
+  with the upgrade.)
+- Upload and view `[Service]`: below `RestartSec=10` add `RestartSteps=4` and
+  `RestartMaxDelaySec=120`.
+
+Run `systemctl --user daemon-reload`, then restart the upload service when no
+upload is in progress (`rclone rc vfs/queue` over its socket is empty). The
+mount guard, which detaches a disconnected mount left by a dead rclone, comes
+with the upgraded package and needs no unit change.
+
 ## Uninstall
 
 Disable badges; stop/disable the optional helper unit or foreground helper. Close

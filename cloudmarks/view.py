@@ -156,6 +156,11 @@ def mount(config, settings, *, offline=False, ready=None, stop=lambda: False):
                 "--buffer-size=0",
                 "--dir-cache-time=1s",
                 "--poll-interval=0",
+                # Files calls statfs on every mount root from its main thread
+                # while it shows the parent folder. With About, rclone answers
+                # it with a OneDrive quota request, so throttling froze Files.
+                # Without it the answer is local; free space shows as unknown.
+                "--disable=About,ChangeNotify",
                 "--file-perms=0444",
                 "--dir-perms=0555",
                 "--devname",

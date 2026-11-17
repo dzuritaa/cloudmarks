@@ -42,6 +42,7 @@ EVENTS = {
     "mount_stopped",
     "mount_failed",
     "unmount_failed",
+    "dead_mount_released",
     "metadata_failed",
     "download_failed",
     "scan_completed",
