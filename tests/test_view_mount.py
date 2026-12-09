@@ -150,6 +150,10 @@ class ViewTests(unittest.TestCase):
                 argv = self.popen.call_args.args[0]
                 self.assertIn("--disable=About,ChangeNotify", argv)
                 self.assertIn("--low-level-retries=1", argv)
+                self.assertIn("--contimeout=5s", argv)
+                self.assertIn("--timeout=15s", argv)
+                expected_cache = "--dir-cache-time=1s" if offline else "--dir-cache-time=60s"
+                self.assertIn(expected_cache, argv)
 
     def test_nonempty_or_shared_mountpoint_refuses_without_starting_process(self):
         path = Path(self.settings["visible_root"])

@@ -272,10 +272,10 @@ does not change their mount options. To pick up options from a newer release,
 back up `~/.config/systemd/user/cloudmarks-{upload,view}.service`, then edit
 them:
 
-- Upload `ExecStart=`: after `--poll-interval=0` add
-  `--disable=About,ChangeNotify`, and after `--timeout=15s` add
-  `--low-level-retries=1`. (The view's options live in the package and change
-  with the upgrade.)
+- Upload `ExecStart=`: change `--dir-cache-time=2s` to `--dir-cache-time=60s`,
+  after `--poll-interval=0` add `--disable=About,ChangeNotify`, and after
+  `--timeout=15s` add `--low-level-retries=1`. (The view's options live in the
+  package and change with the upgrade.)
 - Upload and view `[Service]`: below `RestartSec=10` add `RestartSteps=4` and
   `RestartMaxDelaySec=120`.
 

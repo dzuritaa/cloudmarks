@@ -154,7 +154,13 @@ def mount(config, settings, *, offline=False, ready=None, stop=lambda: False):
                 "ro",
                 "--vfs-cache-mode=off",
                 "--buffer-size=0",
-                "--dir-cache-time=1s",
+                # Online directory listings over OneDrive often take >1 s; a 1 s
+                # dir cache expires between getdents and each statx in Files,
+                # turning one folder open into per-entry API calls. When that
+                # hits throttling or a timeout, rclone's union backend maps the
+                # failed cloud lookup to ENOENT and Files silently omits entries.
+                # Offline mode reads only local disk, so 1 s stays instant there.
+                "--dir-cache-time=1s" if offline else "--dir-cache-time=60s",
                 "--poll-interval=0",
                 # Files calls statfs on every mount root from its main thread
                 # while it shows the parent folder. With About, rclone answers
@@ -165,8 +171,8 @@ def mount(config, settings, *, offline=False, ready=None, stop=lambda: False):
                 "--dir-perms=0555",
                 "--devname",
                 device_name(config),
-                "--contimeout=2s",
-                "--timeout=5s",
+                "--contimeout=5s",
+                "--timeout=15s",
                 "--retries=1",
                 "--low-level-retries=1",
                 "--log-level=ERROR",

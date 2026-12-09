@@ -62,7 +62,9 @@ def render_units(paths, *, python, rclone):
         "--vfs-cache-max-size=1G",
         f"--vfs-cache-min-free-space={paths['reserve_gib']}G",
         "--vfs-write-back=2s",
-        "--dir-cache-time=2s",
+        # Keep listings cached long enough for Files to stat every entry without
+        # re-listing OneDrive mid-folder; local writes still update VFS directly.
+        "--dir-cache-time=60s",
         "--poll-interval=0",
         # Files calls statfs on every mount root from its main thread while it
         # shows the parent folder; About would turn that into a OneDrive quota

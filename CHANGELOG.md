@@ -2,6 +2,15 @@
 
 ## 0.1.0a3.dev0 — unreleased
 
+- Opening a OneDrive folder in the Offline view no longer drops files silently
+  when listing takes more than a second. The online view previously used a 1 s
+  directory cache and 5 s timeout, so Files' per-entry `stat` calls re-listed
+  OneDrive for every item; when OneDrive throttled or timed out, rclone's union
+  backend reported `ENOENT` and Files omitted the remaining entries without an
+  error. Both online mounts now cache directories for 60 s (`--dir-cache-time=60s`;
+  `--offline` mode keeps 1 s for local disk), and the view matches the upload
+  mount's 5 s connect / 15 s request timeouts while keeping `--low-level-retries=1`.
+  Existing Upload units can be updated per [Operations](docs/operations.md#update-the-mount-units).
 - Files no longer freezes ("Files is not responding") when OneDrive throttles
   or is unreachable. Files 50 asks every mount root for free space (`statfs`)
   from its main thread while it shows the parent folder, and rclone answered

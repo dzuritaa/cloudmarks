@@ -103,9 +103,10 @@ the progress window names it. Close it and click **Retry**. The Upload folder
 can stay open.
 
 With live updates turned on, the Offline folder stays open during these actions.
-New copies appear within about a second; an application that already has a file
-open keeps reading it normally. To turn live updates on or off later, set
-`"live_updates": true` or `false` in `~/.config/cloudmarks/profile/controls.json`.
+New copies appear within a minute online (or about a second in `--offline` mode);
+an application that already has a file open keeps reading it normally. To turn
+live updates on or off later, set `"live_updates": true` or `false` in
+`~/.config/cloudmarks/profile/controls.json`.
 
 ### What the badges mean
 

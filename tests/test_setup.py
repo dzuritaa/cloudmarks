@@ -396,6 +396,7 @@ class UnitTests(unittest.TestCase):
         start = next(line for line in units[UPLOAD_UNIT].splitlines() if line.startswith("ExecStart="))
         # Files waits for every FUSE answer; rclone's default is ten attempts,
         # each waiting out OneDrive's Retry-After.
+        self.assertIn(" --dir-cache-time=60s ", start)
         self.assertIn(" --low-level-retries=1 ", start)
         self.assertIn(" --disable=About,ChangeNotify ", start)
         self.assertIn(" --devname=cloudmarks-upload ", start)
